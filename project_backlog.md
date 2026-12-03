@@ -20,7 +20,7 @@
 - [x] **T-1.1:** Initialize Next.js (App Router, TypeScript, Tailwind CSS) and configure Shadcn UI base components.
 - [x] **T-1.2:** Configure Neon PostgreSQL connection and set up Drizzle ORM (`drizzle.config.ts`, `db/index.ts`).
 - [x] **T-1.3:** Design & migrate core database schema: `users`, `shops`, `categories`, `products`, `orders`, `payment_slips`, and `ai_usage_logs`.
-- [ ] **T-1.4:** Implement Authentication (Email/Password or Phone/OTP-ready structure) with Role-Based Access Control (`BUYER`, `SELLER`, `ADMIN`).
+- [x] **T-1.4:** Implement Authentication (Email/Password or Phone/OTP-ready structure) with Role-Based Access Control (`BUYER`, `SELLER`, `ADMIN`).
 - [ ] **T-1.5:** Create base layout templates: Public Storefront Navbar/Footer, Seller Dashboard Sidebar, and Admin Panel Layout.
 
 ---
