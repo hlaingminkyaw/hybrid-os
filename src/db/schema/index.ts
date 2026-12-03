@@ -1,3 +1,7 @@
-// Drizzle schema entry point. Table definitions are added in T-1.3
-// (users, shops, categories, products, orders, payment_slips, ai_usage_logs).
-export {};
+export * from "./enums";
+export * from "./auth";
+export * from "./marketplace";
+export * from "./orders";
+export * from "./monetization";
+export * from "./ai";
+export * from "./relations";

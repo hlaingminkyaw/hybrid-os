@@ -1,0 +1,56 @@
+import "server-only";
+
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { phoneNumber } from "better-auth/plugins";
+
+import { db } from "@/db";
+import * as schema from "@/db/schema";
+
+export const USER_ROLES = ["BUYER", "SELLER", "ADMIN"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+/**
+ * Better Auth server instance.
+ * - Email/password enabled now; phone OTP plugin is wired so the schema is
+ *   "OTP-ready" — a real SMS provider is plugged into `sendOTP` later (T-1.4+).
+ * - `role` is server-owned (`input: false`): users can never self-assign SELLER/ADMIN.
+ */
+export const auth = betterAuth({
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema,
+    usePlural: true,
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+  user: {
+    additionalFields: {
+      role: {
+        type: [...USER_ROLES],
+        required: false,
+        defaultValue: "BUYER",
+        input: false,
+      },
+    },
+  },
+  plugins: [
+    phoneNumber({
+      sendOTP: async ({ phoneNumber: phone, code }) => {
+        // TODO(T-1.4+): integrate an SMS gateway (e.g. local Myanmar SMS provider).
+        if (process.env.NODE_ENV !== "production") {
+          console.info(`[dev] OTP for ${phone}: ${code}`);
+          return;
+        }
+        throw new Error("SMS provider not configured");
+      },
+    }),
+    nextCookies(), // must be last
+  ],
+});
+
+export type Session = typeof auth.$Infer.Session;
+
