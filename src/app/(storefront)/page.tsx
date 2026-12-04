@@ -37,19 +37,19 @@ async function MarketplaceHomeContent({
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:py-8">
       {/* Compact Hero */}
-      <section className="rounded-2xl border bg-linear-to-br from-primary/10 via-background to-muted/40 p-4 sm:p-6">
+      <section className="rounded-2xl border border-primary/20 bg-linear-to-br from-emerald-500/15 via-teal-500/5 to-amber-500/10 p-4 sm:p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="max-w-xl space-y-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="secondary" className="text-[11px]">
+              <Badge className="text-[11px]">
                 Myanmar Hybrid Marketplace
               </Badge>
-              <Badge variant="outline" className="text-[11px]">
+              <Badge variant="secondary" className="text-[11px]">
                 Verified OS · MMK
               </Badge>
             </div>
             <h1 className="font-heading text-lg leading-snug font-bold tracking-tight sm:text-2xl">
-              မြန်မာ OS ဆိုင်ကောင်းများ — စိတ်ချလက်ချ ရှာဝယ်ပါ
+              ဘာပဲလိုလို ဒီကနေ မှာယူပါ။
             </h1>
             <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Website မှ တိုက်ရိုက်မှာယူနိုင်သလို Verified ဆိုင်များနှင့် Messenger /
