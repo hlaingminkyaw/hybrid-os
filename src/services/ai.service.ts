@@ -48,7 +48,7 @@ function getStartOfMyanmarDayUtc(now = new Date()): Date {
 interface GeminiResponse {
   candidates?: Array<{
     content?: {
-      parts?: Array<{ text?: string }>;
+      parts?: Array<{ text?: string; thought?: boolean }>;
     };
   }>;
   usageMetadata?: {
@@ -63,7 +63,7 @@ interface GeminiResponse {
 
 async function callGemini(
   prompt: string,
-  options: { json?: boolean; temperature?: number } = {},
+  options: { json?: boolean; temperature?: number; maxOutputTokens?: number } = {},
 ): Promise<{
   text: string;
   model: string;
@@ -91,6 +91,7 @@ async function callGemini(
 
     const generationConfig: Record<string, unknown> = {
       temperature: options.temperature ?? 0.5,
+      maxOutputTokens: options.maxOutputTokens ?? 1024,
     };
     if (options.json) {
       generationConfig.responseMimeType = "application/json";
@@ -116,7 +117,13 @@ async function callGemini(
       throw new Error(lastError);
     }
 
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    const text = parts
+      .filter((p) => !p.thought && typeof p.text === "string")
+      .map((p) => p.text)
+      .join("")
+      .trim();
+
     if (!text) {
       throw new Error("AI မှ အဖြေပြန်မလာပါ။ ထပ်မံကြိုးစားကြည့်ပါ။");
     }
@@ -343,9 +350,14 @@ Return ONLY a valid JSON object with these exact keys:
     const { product, shop } = detail;
     const directUnlocked = isDirectContactActive(shop);
 
-    const prompt = `You are a polite, helpful Myanmar Online Shop AI assistant answering a buyer's question on a product page.
-Answer ONLY in natural, polite Burmese Unicode (with English product terms where natural). Keep the answer concise (2–4 short sentences max).
-NEVER invent facts not present in the context below. If exact delivery fee, exact size chart, or payment method is not stated in the context, politely say the shop will confirm after ordering via the "Website မှ မှာယူမည်" button${directUnlocked ? " or Direct Contact buttons" : ""}.
+    const prompt = `You are a friendly, helpful Myanmar Online Shop AI assistant answering a buyer's question on a product page.
+Rules:
+- Reply ONLY in clear, natural, polite Burmese Unicode (with English product terms where natural).
+- Write 2 to 3 complete, helpful sentences — never stop mid-sentence.
+- Use the real Product and Shop context below (price in MMK, stock status, description, shop location).
+- For payment questions: explain that buyers can submit an order via "Website မှ မှာယူမည်" and confirm payment (KBZPay, WavePay, MMQR, or Cash on Delivery depending on township) directly with ${shop.name}.
+- For delivery questions: mention the shop is located in ${[shop.township, shop.region].filter(Boolean).join(", ") || "Myanmar"} and exact delivery fee/timing will be confirmed by ${shop.name} once ordered.
+- For size/details not explicitly stated in the description: politely note the available details and suggest leaving a note in "Website မှ မှာယူမည်"${directUnlocked ? " or contacting the shop directly via Messenger/Viber/Phone" : ""}.
 
 Product Context:
 - Title: ${product.title}
@@ -363,7 +375,11 @@ Shop Context:
 Buyer's Question: "${question}"`;
 
     try {
-      const result = await callGemini(prompt, { json: false, temperature: 0.4 });
+      const result = await callGemini(prompt, {
+        json: false,
+        temperature: 0.4,
+        maxOutputTokens: 1024,
+      });
 
       if (params.userId) {
         await aiUsageRepository.logUsage({
