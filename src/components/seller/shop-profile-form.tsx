@@ -17,6 +17,7 @@ import { saveShopProfileAction } from "@/app/seller/shop/actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ImageUploader } from "@/components/ui/image-uploader";
 import {
   Card,
   CardContent,
@@ -146,28 +147,25 @@ export function ShopProfileForm({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <Avatar className="size-16 border">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <Avatar className="size-16 shrink-0 border">
               {logoUrl ? <AvatarImage src={logoUrl} alt={name || "Shop"} /> : null}
               <AvatarFallback className="text-lg font-semibold">
                 {name.trim().slice(0, 2).toUpperCase() || "OS"}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 space-y-1.5">
-              <Label htmlFor="logoUrl">ဆိုင် Logo URL (ရွေးချယ်ထည့်နိုင်)</Label>
-              <Input
-                id="logoUrl"
-                type="url"
-                placeholder="https://example.com/logo.png"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
+            <div className="flex-1 space-y-2">
+              <Label>ဆိုင် Logo (ရွေးချယ်တင်နိုင်)</Label>
+              <ImageUploader
+                folder="logos"
+                maxFiles={1}
+                maxDimension={512}
+                label="Logo ပုံတင်မည်"
+                value={logoUrl ? [logoUrl] : []}
+                onChange={(urls) => setLogoUrl(urls[0] ?? "")}
               />
-              {fieldErrors.logoUrl ? (
+              {fieldErrors.logoUrl && (
                 <p className="text-xs text-destructive">{fieldErrors.logoUrl}</p>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  ပုံတိုက်ရိုက် Upload လုပ်ခြင်းကို T-2.2 တွင် ထပ်မံချိတ်ဆက်ပေးပါမည်။
-                </p>
               )}
             </div>
           </div>

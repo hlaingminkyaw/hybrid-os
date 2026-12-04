@@ -40,9 +40,14 @@ function normalizeMessengerUrl(raw?: string): { value: string | null; valid: boo
   }
 }
 
-function normalizeOptionalHttpUrl(raw?: string): { value: string | null; valid: boolean } {
+function normalizeOptionalImageUrl(raw?: string): { value: string | null; valid: boolean } {
   const trimmed = raw?.trim();
   if (!trimmed) return { value: null, valid: true };
+
+  // Allow local uploaded paths under /uploads/
+  if (trimmed.startsWith("/uploads/") && !trimmed.includes("..")) {
+    return { value: trimmed, valid: true };
+  }
 
   try {
     const url = new URL(trimmed);
@@ -115,9 +120,9 @@ export const shopService = {
       fieldErrors.township = "မြို့နယ်အမည် ထည့်သွင်းပါ။";
     }
 
-    const logoCheck = normalizeOptionalHttpUrl(input.logoUrl);
+    const logoCheck = normalizeOptionalImageUrl(input.logoUrl);
     if (!logoCheck.valid) {
-      fieldErrors.logoUrl = "Logo URL သည် http:// သို့မဟုတ် https:// ဖြင့် စရပါမည်။";
+      fieldErrors.logoUrl = "Logo ပုံလမ်းကြောင်း မမှန်ကန်ပါ။";
     }
 
     let phone: string | null = null;

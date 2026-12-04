@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   // Low-bandwidth friendly: serve modern compressed formats first.
   images: {
     formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
   },
   turbopack: {
     rules: {
