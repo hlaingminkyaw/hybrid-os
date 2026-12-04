@@ -67,7 +67,7 @@
 - [x] **T-5.1:** Mobile-first UI audit (ensure all Seller & Buyer flows work smoothly on small mobile screens).
 - [x] **T-5.2:** Add Trust & Moderation basics (Admin ability to hide/ban spam listings or unverified shops; "Verified OS" badge).
 - [x] **T-5.3:** Performance optimization (Next.js Image optimization, pagination/infinite scroll, skeleton loaders).
-- [ ] **T-5.4:** Deploy MVP to Vercel/Cloudflare and verify connection with Neon Production branch.
+- [x] **T-5.4:** Deploy MVP to Vercel/Cloudflare and verify connection with Neon Production branch.
 
 ---
 
