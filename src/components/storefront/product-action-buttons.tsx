@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { MessageCircle, Phone, ShoppingBag } from "lucide-react";
-import { toast } from "sonner";
 
+import { OrderInquiryModal } from "@/components/storefront/order-inquiry-modal";
 import { Button } from "@/components/ui/button";
 import type { StockStatus } from "@/lib/product-constants";
 
 interface ProductActionButtonsProps {
+  productSlug: string;
   productTitle: string;
+  priceMmk: number;
+  shopName: string;
   stockStatus: StockStatus;
   canOrderInPlatform: boolean;
   canDirectContact: boolean;
@@ -17,7 +21,10 @@ interface ProductActionButtonsProps {
 }
 
 export function ProductActionButtons({
+  productSlug,
   productTitle,
+  priceMmk,
+  shopName,
   stockStatus,
   canOrderInPlatform,
   canDirectContact,
@@ -25,32 +32,37 @@ export function ProductActionButtons({
   viberPhone,
   phone,
 }: ProductActionButtonsProps) {
+  const [modalOpen, setModalOpen] = useState(false);
   const isOutOfStock = stockStatus === "OUT_OF_STOCK";
-
-  function handleInPlatformOrderClick() {
-    // T-3.1 will replace this handler with the real Order/Inquiry modal.
-    toast.info(
-      `"${productTitle}" အတွက် Website မှ အော်ဒါတင်စနစ်ကို T-3.1 တွင် ချိတ်ဆက်ပေးပါမည်။`,
-    );
-  }
 
   return (
     <div className="space-y-3">
       {canOrderInPlatform && (
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          disabled={isOutOfStock}
-          onClick={handleInPlatformOrderClick}
-        >
-          <ShoppingBag className="size-4" />
-          <span>
-            {isOutOfStock
-              ? "လောလောဆယ် ပစ္စည်းကုန်နေပါသည်"
-              : "Website မှ မှာယူမည် (Order / Inquiry)"}
-          </span>
-        </Button>
+        <>
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            disabled={isOutOfStock}
+            onClick={() => setModalOpen(true)}
+          >
+            <ShoppingBag className="size-4" />
+            <span>
+              {isOutOfStock
+                ? "လောလောဆယ် ပစ္စည်းကုန်နေပါသည်"
+                : "Website မှ မှာယူမည် (Order / Inquiry)"}
+            </span>
+          </Button>
+
+          <OrderInquiryModal
+            open={modalOpen}
+            onOpenChange={setModalOpen}
+            productSlug={productSlug}
+            productTitle={productTitle}
+            priceMmk={priceMmk}
+            shopName={shopName}
+          />
+        </>
       )}
 
       {canDirectContact && (

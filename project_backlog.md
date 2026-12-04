@@ -40,7 +40,7 @@
 *Goal: Implement both Flow A (In-Platform Order) and Flow B (Paid Direct Connect / Boost).*
 
 ### Flow A: In-Platform Order / Inquiry
-- [ ] **T-3.1:** Build Buyer "Order / Inquiry" modal & submission flow on Product Detail Page (Customer name, phone, delivery township, quantity, note).
+- [x] **T-3.1:** Build Buyer "Order / Inquiry" modal & submission flow on Product Detail Page (Customer name, phone, delivery township, quantity, note).
 - [ ] **T-3.2:** Build Seller Order Management Dashboard (View incoming orders, update status: `PENDING` -> `CONFIRMED` -> `DELIVERED` / `CANCELLED`).
 - [ ] **T-3.3:** Build Buyer Order History page to track order statuses.
 

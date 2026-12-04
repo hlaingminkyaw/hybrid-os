@@ -120,7 +120,10 @@ async function ProductDetailContent({
 
           {/* Dynamic Hybrid Mode Action Buttons */}
           <ProductActionButtons
+            productSlug={product.slug}
             productTitle={product.title}
+            priceMmk={product.priceMmk}
+            shopName={shop.name}
             stockStatus={product.stockStatus}
             canOrderInPlatform={canOrderInPlatform}
             canDirectContact={canDirectContact}
