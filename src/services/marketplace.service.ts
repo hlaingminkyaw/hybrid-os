@@ -17,7 +17,10 @@ export interface MarketplaceSearchParams {
   min?: string;
   max?: string;
   sort?: string;
+  page?: string;
 }
+
+export const MARKETPLACE_PAGE_SIZE = 12;
 
 const VALID_SORTS: readonly MarketplaceSort[] = [
   "featured",
@@ -58,6 +61,8 @@ export const marketplaceService = {
   async browseMarketplace(params: MarketplaceSearchParams): Promise<{
     items: PublicProductListItem[];
     total: number;
+    page: number;
+    totalPages: number;
     activeCategory: Category | null;
     appliedFilters: {
       q: string;
@@ -77,19 +82,27 @@ export const marketplaceService = {
     const sort = parseSort(params.sort);
     const q = params.q?.trim() ?? "";
 
+    const parsedPage = Number.parseInt(params.page ?? "1", 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+    const offset = (page - 1) * MARKETPLACE_PAGE_SIZE;
+
     const { items, total } = await productRepository.findPublicListings({
       q: q || undefined,
       categoryId: activeCategory?.id,
       minPriceMmk,
       maxPriceMmk,
       sort,
-      limit: 24,
-      offset: 0,
+      limit: MARKETPLACE_PAGE_SIZE,
+      offset,
     });
+
+    const totalPages = Math.max(1, Math.ceil(total / MARKETPLACE_PAGE_SIZE));
 
     return {
       items,
       total,
+      page,
+      totalPages,
       activeCategory,
       appliedFilters: { q, minPriceMmk, maxPriceMmk, sort },
     };

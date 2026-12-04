@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PackageSearch, Store } from "lucide-react";
 
 import { MarketplaceFilters } from "@/components/storefront/marketplace-filters";
+import { PaginationControls } from "@/components/storefront/pagination-controls";
 import { ProductCard } from "@/components/storefront/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -155,6 +156,19 @@ async function MarketplaceHomeContent({
             ))}
           </div>
         )}
+
+        <PaginationControls
+          basePath="/"
+          page={listing.page}
+          totalPages={listing.totalPages}
+          searchParams={{
+            q: params.q,
+            category: params.category,
+            min: params.min,
+            max: params.max,
+            sort: params.sort,
+          }}
+        />
       </section>
     </main>
   );

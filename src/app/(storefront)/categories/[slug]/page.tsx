@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, PackageSearch } from "lucide-react";
 
 import { MarketplaceFilters } from "@/components/storefront/marketplace-filters";
+import { PaginationControls } from "@/components/storefront/pagination-controls";
 import { ProductCard } from "@/components/storefront/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -133,6 +134,18 @@ async function CategoryBrowseContent({
           ))}
         </div>
       )}
+
+      <PaginationControls
+        basePath={`/categories/${category.slug}`}
+        page={listing.page}
+        totalPages={listing.totalPages}
+        searchParams={{
+          q: query.q,
+          min: query.min,
+          max: query.max,
+          sort: query.sort,
+        }}
+      />
     </main>
   );
 }

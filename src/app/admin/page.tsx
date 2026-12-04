@@ -12,11 +12,15 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireRole } from "@/services/auth.service";
+import { moderationService } from "@/services/moderation.service";
 import { monetizationService } from "@/services/monetization.service";
 
 async function AdminOverviewContent() {
   await requireRole(["ADMIN"], "/admin");
-  const pendingSlipsCount = await monetizationService.countPendingSlips();
+  const [pendingSlipsCount, counts] = await Promise.all([
+    monetizationService.countPendingSlips(),
+    moderationService.getModerationCounts(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -47,24 +51,32 @@ async function AdminOverviewContent() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-1.5">
-              <Store className="size-4" /> Online Shops
+              <Store className="size-4" /> Online Shops (Verified: {counts.verifiedShops})
             </CardDescription>
-            <CardTitle className="text-lg">Verified OS</CardTitle>
+            <CardTitle className="text-2xl">{counts.totalShops}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Phase 5 (T-5.2) တွင် Verified OS Badge ပေးနိုင်မည်
+          <CardContent>
+            <Link href="/admin/shops">
+              <Button variant="outline" size="sm" className="w-full">
+                ဆိုင်များ &amp; Verified OS
+              </Button>
+            </Link>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-1.5">
-              <ShieldCheck className="size-4" /> Moderation
+              <ShieldCheck className="size-4" /> Hidden / Spam ပစ္စည်းများ
             </CardDescription>
-            <CardTitle className="text-lg">အသင့်ဖြစ်ပြီ</CardTitle>
+            <CardTitle className="text-2xl">{counts.hiddenProducts}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Admin role ဖြင့်သာ ဝင်ရောက်နိုင်သည်
+          <CardContent>
+            <Link href="/admin/products">
+              <Button variant="outline" size="sm" className="w-full">
+                ပစ္စည်းများ စစ်ဆေးမည်
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>

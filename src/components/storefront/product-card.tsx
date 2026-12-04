@@ -35,6 +35,7 @@ export function ProductCard({ item }: { item: ProductCardData }) {
               alt={item.title}
               className="size-full object-cover transition duration-200 group-hover:scale-[1.03]"
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <ImageIcon className="size-9 text-muted-foreground/50" />

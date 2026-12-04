@@ -133,5 +133,6 @@
   /* Burmese script has tall stacked glyphs — give it more room so lines don't clip. */
   body {
     line-height: 1.75;
+    overflow-x: hidden;
   }
 }
