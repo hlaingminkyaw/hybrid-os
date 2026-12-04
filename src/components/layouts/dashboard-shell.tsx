@@ -82,7 +82,7 @@ function NavList({
   return (
     <nav className="flex flex-col gap-1">
       {items.map((item) => {
-        const Icon = ICON_MAP[item.icon];
+        const Icon = ICON_MAP[item.icon] ?? LayoutDashboard;
         const isActive = item.exact
           ? pathname === item.href
           : pathname === item.href || pathname.startsWith(`${item.href}/`);
