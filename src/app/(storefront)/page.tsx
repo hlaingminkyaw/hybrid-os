@@ -37,21 +37,28 @@ async function MarketplaceHomeContent({
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:py-8">
       {/* Compact Hero */}
-      <section className="rounded-2xl border bg-linear-to-br from-primary/10 via-background to-muted/40 p-5 sm:p-8">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-          <div className="max-w-2xl space-y-2">
-            <Badge variant="secondary">Myanmar Hybrid Marketplace</Badge>
-            <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-              မြန်မာ Online Shop များကို တစ်နေရာတည်းမှာ ရှာဖွေဝယ်ယူပါ
+      <section className="rounded-2xl border bg-linear-to-br from-primary/10 via-background to-muted/40 p-4 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="max-w-xl space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="text-[11px]">
+                Myanmar Hybrid Marketplace
+              </Badge>
+              <Badge variant="outline" className="text-[11px]">
+                Verified OS · MMK
+              </Badge>
+            </div>
+            <h1 className="font-heading text-lg leading-snug font-bold tracking-tight sm:text-2xl">
+              မြန်မာ OS ဆိုင်ကောင်းများ — စိတ်ချလက်ချ ရှာဝယ်ပါ
             </h1>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              ကျပ်ငွေ (MMK) ဈေးနှုန်းတိကျစွာဖြင့် Website မှတဆင့် မှာယူနိုင်သလို
-              Verified OS ဆိုင်များနှင့်လည်း တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။
+            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Website မှ တိုက်ရိုက်မှာယူနိုင်သလို Verified ဆိုင်များနှင့် Messenger /
+              Viber မှလည်း တန်းဆက်သွယ်နိုင်ပါသည်။
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/register">
-              <Button>
+              <Button size="sm" className="sm:h-9 sm:px-4">
                 <Store className="size-4" />
                 <span>ဆိုင်ဖွင့်ရောင်းမည်</span>
               </Button>
