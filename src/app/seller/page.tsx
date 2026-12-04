@@ -21,12 +21,14 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireRole } from "@/services/auth.service";
+import { productService } from "@/services/product.service";
 import { isDirectContactActive, shopService } from "@/services/shop.service";
 
 async function SellerOverviewContent() {
   const session = await requireRole(["SELLER", "ADMIN"], "/seller");
   const shop = await shopService.getSellerShop(session.user.id);
   const directContactUnlocked = shop ? isDirectContactActive(shop) : false;
+  const productCount = shop ? await productService.countSellerProducts(shop.id) : 0;
 
   return (
     <div className="space-y-6">
@@ -107,10 +109,14 @@ async function SellerOverviewContent() {
             <CardDescription className="flex items-center gap-1.5">
               <Package className="size-4" /> ပစ္စည်းစုစုပေါင်း
             </CardDescription>
-            <CardTitle className="text-2xl">0</CardTitle>
+            <CardTitle className="text-2xl">{productCount}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            T-2.3 တွင် ပစ္စည်းတင်နိုင်မည်
+          <CardContent>
+            <Link href="/seller/products">
+              <Button variant="outline" size="sm" className="w-full">
+                ပစ္စည်းများ စီမံမည်
+              </Button>
+            </Link>
           </CardContent>
         </Card>
 

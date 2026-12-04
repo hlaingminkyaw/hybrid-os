@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   CheckCircle2,
+  ImageIcon,
   MapPin,
   MessageCircle,
   Phone,
@@ -20,6 +21,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatMMK } from "@/lib/format";
+import { STOCK_STATUS_LABELS } from "@/lib/product-constants";
+import { productService } from "@/services/product.service";
 import { isDirectContactActive, shopService } from "@/services/shop.service";
 
 async function PublicShopContent({
@@ -34,7 +38,10 @@ async function PublicShopContent({
     notFound();
   }
 
-  const canShowDirectContact = isDirectContactActive(shop);
+  const [canShowDirectContact, shopProducts] = [
+    isDirectContactActive(shop),
+    await productService.listPublicShopProducts(shop.id),
+  ];
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
@@ -111,24 +118,66 @@ async function PublicShopContent({
         </CardHeader>
       </Card>
 
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-          <Store className="size-10 text-muted-foreground/60" />
-          <div className="space-y-1">
-            <h2 className="font-heading text-lg font-semibold">
-              ပစ္စည်းများ မတင်ရသေးပါ
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              ဤဆိုင်၏ ပစ္စည်းစာရင်းများကို T-2.3 ပြီးစီးသည်နှင့် ဤနေရာတွင် ဖော်ပြပေးပါမည်။
-            </p>
+      {shopProducts.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+            <Store className="size-10 text-muted-foreground/60" />
+            <div className="space-y-1">
+              <h2 className="font-heading text-lg font-semibold">
+                ပစ္စည်းများ မတင်ရသေးပါ
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                ဤဆိုင်တွင် လက်ရှိ ရောင်းချရန် ပစ္စည်းမရှိသေးပါ။
+              </p>
+            </div>
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                Marketplace သို့ ပြန်သွားမည်
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      ) : (
+        <section className="space-y-4">
+          <h2 className="font-heading text-lg font-semibold">
+            ဆိုင်ရှိ ပစ္စည်းများ ({shopProducts.length})
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {shopProducts.map((product) => (
+              <Link key={product.id} href={`/products/${product.slug}`}>
+                <Card className="h-full overflow-hidden transition hover:border-primary/50">
+                  <div className="flex aspect-4/3 items-center justify-center overflow-hidden bg-muted">
+                    {product.images[0] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={product.images[0]}
+                        alt={product.title}
+                        className="size-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <ImageIcon className="size-8 text-muted-foreground/50" />
+                    )}
+                  </div>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="line-clamp-2 text-base">
+                      {product.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-primary">
+                      {formatMMK(product.priceMmk)}
+                    </span>
+                    <Badge variant="secondary" className="text-[11px]">
+                      {STOCK_STATUS_LABELS[product.stockStatus]}
+                    </Badge>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
           </div>
-          <Link href="/">
-            <Button variant="outline" size="sm">
-              Marketplace သို့ ပြန်သွားမည်
-            </Button>
-          </Link>
-        </CardContent>
-      </Card>
+        </section>
+      )}
     </main>
   );
 }
