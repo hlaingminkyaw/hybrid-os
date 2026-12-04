@@ -1,53 +1,80 @@
-import { Suspense } from "react";
 import Link from "next/link";
+import { Package, ShoppingBag, Sparkles, Store } from "lucide-react";
 
-import { SignOutButton } from "@/components/auth/sign-out-button";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireRole } from "@/services/auth.service";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-async function SellerDashboardContent() {
-  const session = await requireRole(["SELLER", "ADMIN"], "/seller");
-
+export default function SellerDashboardPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Badge variant="secondary">Role: {session.user.role}</Badge>
-          <h1 className="mt-2 font-heading text-2xl font-bold">
-            ရောင်းသူ Dashboard (Seller)
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            မင်္ဂလာပါ {session.user.name} ({session.user.email})
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/">
-            <Button variant="outline" size="sm">
-              Marketplace
-            </Button>
-          </Link>
-          <SignOutButton />
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-heading text-2xl font-bold">
+          ရောင်းသူ Dashboard
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          သင့် Online Shop ၏ ပစ္စည်းများ၊ အော်ဒါများနှင့် Boost အစီအစဉ်များကို ဤနေရာမှ စီမံနိုင်ပါသည်။
+        </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>ဆိုင်စီမံခန့်ခွဲမှု</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          Sidebar layout ကို T-1.5 တွင် ထည့်သွင်းပြီး ဆိုင် Profile နှင့် ပစ္စည်းတင်ခြင်းများကို Phase 2 တွင် ဆက်လက်တည်ဆောက်ပါမည်။
-        </CardContent>
-      </Card>
-    </main>
-  );
-}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center gap-1.5">
+              <Store className="size-4" /> ဆိုင် Profile
+            </CardDescription>
+            <CardTitle className="text-lg">မဖြည့်ရသေးပါ</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Link href="/seller/shop">
+              <Button variant="outline" size="sm" className="w-full">
+                ဆိုင်အချက်အလက် ဖြည့်မည်
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
 
-export default function SellerPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">ဖွင့်နေသည်...</div>}>
-      <SellerDashboardContent />
-    </Suspense>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center gap-1.5">
+              <Package className="size-4" /> ပစ္စည်းစုစုပေါင်း
+            </CardDescription>
+            <CardTitle className="text-2xl">0</CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            Phase 2 (T-2.3) တွင် ပစ္စည်းတင်နိုင်မည်
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center gap-1.5">
+              <ShoppingBag className="size-4" /> အော်ဒါအသစ်များ
+            </CardDescription>
+            <CardTitle className="text-2xl">0</CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            Phase 3 (T-3.2) တွင် စီမံနိုင်မည်
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center gap-1.5">
+              <Sparkles className="size-4" /> Direct Contact / Boost
+            </CardDescription>
+            <CardTitle className="text-lg">Free Plan</CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            Phase 3 (T-3.5) တွင် Upgrade လုပ်နိုင်မည်
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
