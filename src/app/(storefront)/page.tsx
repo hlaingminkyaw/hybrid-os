@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { PackageSearch, Store } from "lucide-react";
+import { PackageSearch, Sparkles, Store } from "lucide-react";
 
 import { MarketplaceFilters } from "@/components/storefront/marketplace-filters";
 import { PaginationControls } from "@/components/storefront/pagination-controls";
 import { ProductCard } from "@/components/storefront/product-card";
+import { SmartSearchBar } from "@/components/storefront/smart-search-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatMMK } from "@/lib/format";
 import {
   isProductBoosted,
   marketplaceService,
@@ -21,10 +23,16 @@ async function MarketplaceHomeContent({
   searchParams: Promise<MarketplaceSearchParams>;
 }) {
   const params = await searchParams;
-  const [categories, listing] = await Promise.all([
+  const smartQuery = params.smart?.trim() ?? "";
+
+  const [categories, smartResult, listing] = await Promise.all([
     marketplaceService.listCategories(),
-    marketplaceService.browseMarketplace(params),
+    smartQuery ? marketplaceService.smartSearchMarketplace(smartQuery) : Promise.resolve(null),
+    smartQuery ? Promise.resolve(null) : marketplaceService.browseMarketplace(params),
   ]);
+
+  const displayItems = smartResult ? smartResult.items : (listing?.items ?? []);
+  const displayTotal = smartResult ? smartResult.items.length : (listing?.total ?? 0);
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:py-8">
@@ -52,6 +60,9 @@ async function MarketplaceHomeContent({
         </div>
       </section>
 
+      {/* AI Burmese Smart Search (T-6.1) */}
+      <SmartSearchBar initialQuery={smartQuery} />
+
       {/* Categories Strip */}
       <section id="categories" className="space-y-3">
         <div className="flex items-center justify-between">
@@ -62,7 +73,7 @@ async function MarketplaceHomeContent({
         <div className="flex gap-2 overflow-x-auto pb-1">
           <Link href="/">
             <Badge
-              variant={!listing.activeCategory ? "default" : "outline"}
+              variant={!listing?.activeCategory && !smartQuery ? "default" : "outline"}
               className="cursor-pointer px-3 py-1.5 text-xs whitespace-nowrap"
             >
               အားလုံး
@@ -72,7 +83,7 @@ async function MarketplaceHomeContent({
             <Link key={cat.id} href={`/categories/${cat.slug}`}>
               <Badge
                 variant={
-                  listing.activeCategory?.id === cat.id ? "default" : "outline"
+                  listing?.activeCategory?.id === cat.id ? "default" : "outline"
                 }
                 className="cursor-pointer px-3 py-1.5 text-xs whitespace-nowrap hover:bg-accent"
               >
@@ -84,26 +95,57 @@ async function MarketplaceHomeContent({
       </section>
 
       {/* Search & MMK Price Filters */}
-      <MarketplaceFilters
-        basePath="/"
-        initialQ={params.q}
-        initialMin={params.min}
-        initialMax={params.max}
-        initialSort={params.sort}
-        preserveCategory={params.category}
-      />
+      {!smartQuery && (
+        <MarketplaceFilters
+          basePath="/"
+          initialQ={params.q}
+          initialMin={params.min}
+          initialMax={params.max}
+          initialSort={params.sort}
+          preserveCategory={params.category}
+        />
+      )}
 
       {/* Product Grid */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-heading text-base font-semibold sm:text-lg">
-            {listing.appliedFilters.q
-              ? `"${listing.appliedFilters.q}" ရှာဖွေမှုရလဒ် (${listing.total})`
-              : `ပစ္စည်းများ (${listing.total})`}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex flex-wrap items-center gap-2 font-heading text-base font-semibold sm:text-lg">
+            {smartResult ? (
+              <>
+                <Sparkles className="size-4 text-primary" />
+                <span>
+                  AI Smart Search: &ldquo;{smartResult.parsed.originalQuery}&rdquo; ({displayTotal})
+                </span>
+              </>
+            ) : listing?.appliedFilters.q ? (
+              `"${listing.appliedFilters.q}" ရှာဖွေမှုရလဒ် (${displayTotal})`
+            ) : (
+              `ပစ္စည်းများ (${displayTotal})`
+            )}
           </h2>
+
+          {smartResult && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {smartResult.parsed.maxPriceMmk !== undefined && (
+                <Badge variant="secondary" className="text-xs">
+                  {formatMMK(smartResult.parsed.maxPriceMmk)} အောက်
+                </Badge>
+              )}
+              {smartResult.parsed.minPriceMmk !== undefined && (
+                <Badge variant="secondary" className="text-xs">
+                  {formatMMK(smartResult.parsed.minPriceMmk)} အထက်
+                </Badge>
+              )}
+              {smartResult.usedVector && (
+                <Badge variant="outline" className="text-xs">
+                  pgvector AI Match
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
 
-        {listing.items.length === 0 ? (
+        {displayItems.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
               <PackageSearch className="size-10 text-muted-foreground/60" />
@@ -112,9 +154,10 @@ async function MarketplaceHomeContent({
                   ကိုက်ညီသော ပစ္စည်း မတွေ့ပါ
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  {listing.appliedFilters.q ||
-                  listing.appliedFilters.minPriceMmk ||
-                  listing.appliedFilters.maxPriceMmk
+                  {smartQuery ||
+                  listing?.appliedFilters.q ||
+                  listing?.appliedFilters.minPriceMmk ||
+                  listing?.appliedFilters.maxPriceMmk
                     ? "အခြား စကားလုံး သို့မဟုတ် ဈေးနှုန်းအပိုင်းအခြားဖြင့် ထပ်မံရှာဖွေကြည့်ပါ။"
                     : "လက်ရှိတွင် ပစ္စည်းမတင်ရသေးပါ။ သင့် Online Shop ၏ ပထမဆုံး ပစ္စည်းကို ယခုပဲ တင်လိုက်ပါ။"}
                 </p>
@@ -133,7 +176,7 @@ async function MarketplaceHomeContent({
           </Card>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {listing.items.map(({ product, shop, category }) => (
+            {displayItems.map(({ product, shop, category }) => (
               <ProductCard
                 key={product.id}
                 item={{
@@ -157,18 +200,20 @@ async function MarketplaceHomeContent({
           </div>
         )}
 
-        <PaginationControls
-          basePath="/"
-          page={listing.page}
-          totalPages={listing.totalPages}
-          searchParams={{
-            q: params.q,
-            category: params.category,
-            min: params.min,
-            max: params.max,
-            sort: params.sort,
-          }}
-        />
+        {listing && (
+          <PaginationControls
+            basePath="/"
+            page={listing.page}
+            totalPages={listing.totalPages}
+            searchParams={{
+              q: params.q,
+              category: params.category,
+              min: params.min,
+              max: params.max,
+              sort: params.sort,
+            }}
+          />
+        )}
       </section>
     </main>
   );

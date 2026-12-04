@@ -8,6 +8,7 @@ import {
   text,
   timestamp,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
@@ -91,6 +92,8 @@ export const products = pgTable(
     isPublished: boolean("is_published").notNull().default(true),
     isHidden: boolean("is_hidden").notNull().default(false),
     boostedUntil: timestamp("boosted_until", { withTimezone: true }),
+    /** 768-dim Gemini semantic embedding for Burmese Smart Search (T-6.1). */
+    embedding: vector("embedding", { dimensions: 768 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -109,6 +112,10 @@ export const products = pgTable(
       t.isPublished,
       t.isHidden,
       t.createdAt,
+    ),
+    index("products_embedding_hnsw_idx").using(
+      "hnsw",
+      t.embedding.op("vector_cosine_ops"),
     ),
   ],
 );

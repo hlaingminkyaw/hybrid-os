@@ -3,11 +3,13 @@ import "server-only";
 import {
   and,
   asc,
+  cosineDistance,
   count,
   desc,
   eq,
   gte,
   ilike,
+  isNotNull,
   lte,
   ne,
   or,
@@ -348,6 +350,74 @@ export const productRepository = {
       )
       .orderBy(desc(products.createdAt))
       .limit(limit);
+
+    return rows.map((r) => ({
+      product: r.product,
+      shop: r.shop,
+      category:
+        r.categoryId && r.categoryNameMm && r.categoryNameEn && r.categorySlug
+          ? {
+              id: r.categoryId,
+              nameMm: r.categoryNameMm,
+              nameEn: r.categoryNameEn,
+              slug: r.categorySlug,
+            }
+          : null,
+    }));
+  },
+
+  async updateEmbedding(productId: string, embedding: number[]): Promise<void> {
+    await db
+      .update(products)
+      .set({ embedding })
+      .where(eq(products.id, productId));
+  },
+
+  async findPublicByVectorSimilarity(params: {
+    embedding: number[];
+    minPriceMmk?: number;
+    maxPriceMmk?: number;
+    limit?: number;
+  }): Promise<PublicProductListItem[]> {
+    const distance = cosineDistance(products.embedding, params.embedding);
+    const conditions: SQL[] = [
+      eq(products.isPublished, true),
+      eq(products.isHidden, false),
+      eq(shops.isBanned, false),
+      isNotNull(products.embedding),
+    ];
+
+    if (typeof params.minPriceMmk === "number") {
+      conditions.push(gte(products.priceMmk, params.minPriceMmk));
+    }
+    if (typeof params.maxPriceMmk === "number") {
+      conditions.push(lte(products.priceMmk, params.maxPriceMmk));
+    }
+
+    const rows = await db
+      .select({
+        product: products,
+        shop: {
+          id: shops.id,
+          name: shops.name,
+          slug: shops.slug,
+          logoUrl: shops.logoUrl,
+          region: shops.region,
+          township: shops.township,
+          isVerified: shops.isVerified,
+        },
+        categoryId: categories.id,
+        categoryNameMm: categories.nameMm,
+        categoryNameEn: categories.nameEn,
+        categorySlug: categories.slug,
+        distance,
+      })
+      .from(products)
+      .innerJoin(shops, eq(products.shopId, shops.id))
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .where(and(...conditions))
+      .orderBy(asc(distance))
+      .limit(Math.min(Math.max(params.limit ?? 12, 1), 24));
 
     return rows.map((r) => ({
       product: r.product,

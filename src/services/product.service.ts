@@ -15,6 +15,10 @@ import {
   type ProductWithCategory,
 } from "@/repositories/product.repository";
 import { shopRepository } from "@/repositories/shop.repository";
+import {
+  buildProductEmbeddingText,
+  generateEmbedding,
+} from "@/services/embedding.service";
 
 export interface UpsertProductInput {
   title: string;
@@ -193,6 +197,15 @@ export const productService = {
       ...parsed,
     });
 
+    // Best-effort semantic embedding for Burmese Smart Search (T-6.1)
+    const embedding = await generateEmbedding(
+      buildProductEmbeddingText(created),
+      "RETRIEVAL_DOCUMENT",
+    );
+    if (embedding) {
+      await productRepository.updateEmbedding(created.id, embedding).catch(() => {});
+    }
+
     return { ok: true, data: created };
   },
 
@@ -223,6 +236,14 @@ export const productService = {
 
     if (!updated) {
       return { ok: false, error: "ပစ္စည်းမတွေ့ပါ သို့မဟုတ် ပြင်ဆင်ခွင့် မရှိပါ။" };
+    }
+
+    const embedding = await generateEmbedding(
+      buildProductEmbeddingText(updated),
+      "RETRIEVAL_DOCUMENT",
+    );
+    if (embedding) {
+      await productRepository.updateEmbedding(updated.id, embedding).catch(() => {});
     }
 
     return { ok: true, data: updated };

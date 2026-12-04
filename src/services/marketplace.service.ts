@@ -9,10 +9,16 @@ import {
   type PublicProductDetail,
   type PublicProductListItem,
 } from "@/repositories/product.repository";
+import {
+  generateEmbedding,
+  parseBurmeseSmartQuery,
+  type ParsedSmartQuery,
+} from "@/services/embedding.service";
 import { isDirectContactActive } from "@/services/shop.service";
 
 export interface MarketplaceSearchParams {
   q?: string;
+  smart?: string;
   category?: string;
   min?: string;
   max?: string;
@@ -106,6 +112,46 @@ export const marketplaceService = {
       activeCategory,
       appliedFilters: { q, minPriceMmk, maxPriceMmk, sort },
     };
+  },
+
+  /**
+   * Natural Language Burmese Smart Search (T-6.1) powered by Gemini embeddings
+   * + Neon pgvector cosine similarity, with price-constraint extraction.
+   */
+  async smartSearchMarketplace(rawQuery: string): Promise<{
+    parsed: ParsedSmartQuery;
+    items: PublicProductListItem[];
+    usedVector: boolean;
+  }> {
+    const parsed = parseBurmeseSmartQuery(rawQuery);
+    const embedding = await generateEmbedding(
+      parsed.semanticQuery,
+      "RETRIEVAL_QUERY",
+    );
+
+    if (embedding) {
+      const items = await productRepository.findPublicByVectorSimilarity({
+        embedding,
+        minPriceMmk: parsed.minPriceMmk,
+        maxPriceMmk: parsed.maxPriceMmk,
+        limit: 12,
+      });
+      if (items.length > 0) {
+        return { parsed, items, usedVector: true };
+      }
+    }
+
+    // Fallback to keyword + extracted MMK price filter
+    const { items } = await productRepository.findPublicListings({
+      q: parsed.semanticQuery,
+      minPriceMmk: parsed.minPriceMmk,
+      maxPriceMmk: parsed.maxPriceMmk,
+      sort: "featured",
+      limit: 12,
+      offset: 0,
+    });
+
+    return { parsed, items, usedVector: false };
   },
 
   async getProductDetailBySlug(
