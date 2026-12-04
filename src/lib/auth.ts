@@ -11,6 +11,30 @@ import * as schema from "@/db/schema";
 export const USER_ROLES = ["BUYER", "SELLER", "ADMIN"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+function getTrustedOrigins(): string[] {
+  const origins = new Set<string>(["http://localhost:3000"]);
+  const candidates = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    process.env.VERCEL_BRANCH_URL
+      ? `https://${process.env.VERCEL_BRANCH_URL}`
+      : undefined,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+  ];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    try {
+      origins.add(new URL(raw).origin);
+    } catch {
+      // ignore malformed env
+    }
+  }
+  return Array.from(origins);
+}
+
 /**
  * Better Auth server instance.
  * - Email/password enabled now; phone OTP plugin is wired so the schema is
@@ -18,6 +42,7 @@ export type UserRole = (typeof USER_ROLES)[number];
  * - `role` is server-owned (`input: false`): users can never self-assign SELLER/ADMIN.
  */
 export const auth = betterAuth({
+  trustedOrigins: getTrustedOrigins(),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
