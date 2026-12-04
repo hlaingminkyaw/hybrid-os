@@ -12,6 +12,7 @@ const SELLER_NAV_ITEMS: DashboardNavItem[] = [
   { href: "/seller/shop", label: "ဆိုင် Profile", icon: "store" },
   { href: "/seller/products", label: "ပစ္စည်းများ", icon: "package" },
   { href: "/seller/orders", label: "အော်ဒါများ", icon: "orders" },
+  { href: "/seller/analytics", label: "Analytics", icon: "analytics" },
   { href: "/seller/upgrade", label: "Upgrade & Boost", icon: "upgrade" },
 ];
 

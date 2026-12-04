@@ -77,7 +77,7 @@
 - [x] **T-6.1:** Natural Language **Burmese Smart Search** (e.g., "၃ သောင်းအောက် မွေးနေ့လက်ဆောင်") using vector embeddings (`pgvector` on Neon).
 - [x] **T-6.2:** AI Auto-Reply / FAQ Assistant for common buyer questions (size, delivery fee, payment).
 - [ ] **T-6.3:** Automated MMQR / Local Payment Gateway API integration (replacing manual slip verification).
-- [ ] **T-6.4:** Seller Analytics Dashboard (views, direct contact clicks, order conversion rate).
-- [ ] **T-6.5:** PWA (Progressive Web App) or React Native mobile app wrapper.
+- [x] **T-6.4:** Seller Analytics Dashboard (views, direct contact clicks, order conversion rate).
+- [x] **T-6.5:** PWA (Progressive Web App) or React Native mobile app wrapper.
 
 

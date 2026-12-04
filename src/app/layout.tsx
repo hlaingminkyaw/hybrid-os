@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Myanmar } from "next/font/google";
+import { PwaRegister } from "@/components/pwa/pwa-register";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -21,6 +22,12 @@ const notoMyanmar = Noto_Sans_Myanmar({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#111827",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: {
     default: "Hybrid OS — Myanmar Online Shop Marketplace",
@@ -28,6 +35,15 @@ export const metadata: Metadata = {
   },
   description:
     "မြန်မာ Online Shop များအတွက် Marketplace — Myanmar multi-vendor marketplace for online shops.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Hybrid OS",
+  },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster />
+        <PwaRegister />
       </body>
     </html>
   );

@@ -35,6 +35,19 @@ export function ProductActionButtons({
   const [modalOpen, setModalOpen] = useState(false);
   const isOutOfStock = stockStatus === "OUT_OF_STOCK";
 
+  function trackDirectClick(channel: "MESSENGER" | "VIBER" | "PHONE") {
+    fetch("/api/analytics/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productSlug,
+        eventType: "DIRECT_CONTACT_CLICK",
+        channel,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
   return (
     <div className="space-y-3">
       {canOrderInPlatform && (
@@ -76,6 +89,7 @@ export function ProductActionButtons({
                 href={messengerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackDirectClick("MESSENGER")}
                 className="w-full"
               >
                 <Button variant="outline" className="w-full">
@@ -87,6 +101,7 @@ export function ProductActionButtons({
             {viberPhone && (
               <a
                 href={`viber://chat?number=${encodeURIComponent(viberPhone)}`}
+                onClick={() => trackDirectClick("VIBER")}
                 className="w-full"
               >
                 <Button variant="outline" className="w-full">
@@ -96,7 +111,11 @@ export function ProductActionButtons({
               </a>
             )}
             {phone && (
-              <a href={`tel:${phone}`} className="w-full">
+              <a
+                href={`tel:${phone}`}
+                onClick={() => trackDirectClick("PHONE")}
+                className="w-full"
+              >
                 <Button variant="secondary" className="w-full">
                   <Phone className="size-4" />
                   <span>ဖုန်းခေါ်မည်</span>

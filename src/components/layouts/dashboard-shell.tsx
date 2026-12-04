@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
+  BarChart3,
   CreditCard,
   LayoutDashboard,
   Menu,
@@ -33,6 +34,7 @@ export type DashboardIconName =
   | "store"
   | "package"
   | "orders"
+  | "analytics"
   | "upgrade"
   | "payments"
   | "shield";
@@ -42,6 +44,7 @@ const ICON_MAP: Record<DashboardIconName, LucideIcon> = {
   store: Store,
   package: Package,
   orders: ShoppingBag,
+  analytics: BarChart3,
   upgrade: Sparkles,
   payments: CreditCard,
   shield: ShieldCheck,

@@ -44,3 +44,8 @@ export const aiFeatureEnum = pgEnum("ai_feature", [
   "SMART_SEARCH",
   "AUTO_REPLY",
 ]);
+
+export const analyticsEventTypeEnum = pgEnum("analytics_event_type", [
+  "PRODUCT_VIEW",
+  "DIRECT_CONTACT_CLICK",
+]);

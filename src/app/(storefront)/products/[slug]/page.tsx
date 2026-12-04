@@ -13,6 +13,7 @@ import { ProductActionButtons } from "@/components/storefront/product-action-but
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductFaqAssistant } from "@/components/storefront/product-faq-assistant";
 import { ProductGallery } from "@/components/storefront/product-gallery";
+import { ProductViewTracker } from "@/components/storefront/product-view-tracker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ async function ProductDetailContent({
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6 sm:py-8">
+      <ProductViewTracker productSlug={product.slug} />
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
