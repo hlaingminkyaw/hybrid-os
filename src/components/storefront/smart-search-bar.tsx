@@ -42,7 +42,7 @@ export function SmartSearchBar({ initialQuery = "" }: { initialQuery?: string })
           <span>AI မြန်မာ Smart Search</span>
         </div>
         <span className="text-[11px] text-muted-foreground">
-          သဘာဝ မြန်မာစကားဖြင့် ရှာဖွေနိုင်ပါသည်
+          မြန်မာစကားဖြင့် ရှာဖွေနိုင်ပါသည်
         </span>
       </div>
 
