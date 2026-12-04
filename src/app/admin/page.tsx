@@ -1,5 +1,8 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import { CreditCard, ShieldCheck, Store } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -7,8 +10,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { requireRole } from "@/services/auth.service";
+import { monetizationService } from "@/services/monetization.service";
 
-export default function AdminDashboardPage() {
+async function AdminOverviewContent() {
+  await requireRole(["ADMIN"], "/admin");
+  const pendingSlipsCount = await monetizationService.countPendingSlips();
+
   return (
     <div className="space-y-6">
       <div>
@@ -24,10 +33,14 @@ export default function AdminDashboardPage() {
             <CardDescription className="flex items-center gap-1.5">
               <CreditCard className="size-4" /> စစ်ဆေးရန် ငွေလွှဲပြေစာများ
             </CardDescription>
-            <CardTitle className="text-2xl">0</CardTitle>
+            <CardTitle className="text-2xl">{pendingSlipsCount}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Phase 3 (T-3.6) တွင် Approve / Reject လုပ်နိုင်မည်
+          <CardContent>
+            <Link href="/admin/payments">
+              <Button variant="outline" size="sm" className="w-full">
+                ပြေစာများ စစ်ဆေးမည်
+              </Button>
+            </Link>
           </CardContent>
         </Card>
 
@@ -36,7 +49,7 @@ export default function AdminDashboardPage() {
             <CardDescription className="flex items-center gap-1.5">
               <Store className="size-4" /> Online Shops
             </CardDescription>
-            <CardTitle className="text-2xl">0</CardTitle>
+            <CardTitle className="text-lg">Verified OS</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
             Phase 5 (T-5.2) တွင် Verified OS Badge ပေးနိုင်မည်
@@ -56,5 +69,24 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-44" />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-32 w-full" />
+          </div>
+        </div>
+      }
+    >
+      <AdminOverviewContent />
+    </Suspense>
   );
 }

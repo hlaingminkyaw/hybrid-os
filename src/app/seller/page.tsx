@@ -151,10 +151,12 @@ async function SellerOverviewContent() {
               {directContactUnlocked ? "Active Plan" : "Free Plan"}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            {directContactUnlocked
-              ? "Direct Contact ခလုတ်များ ပွင့်နေသည်"
-              : "T-3.5 တွင် Upgrade လုပ်နိုင်မည်"}
+          <CardContent>
+            <Link href="/seller/upgrade">
+              <Button variant="outline" size="sm" className="w-full">
+                {directContactUnlocked ? "Plan ကြည့် / Boost" : "Upgrade လုပ်မည်"}
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>

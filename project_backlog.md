@@ -45,10 +45,10 @@
 - [x] **T-3.3:** Build Buyer Order History page to track order statuses.
 
 ### Flow B: Paid Direct Connect & Boost (Manual Slip Verification)
-- [ ] **T-3.4:** Define Monetization Plans table/config (e.g., *Direct Contact Unlock Monthly Plan*, *7-Day Product Boost*).
-- [ ] **T-3.5:** Build Seller Upgrade / Boost Checkout page showing platform KBZPay / WavePay / MMQR details and a **Payment Slip Image Upload** form (with transaction last-6-digits input).
-- [ ] **T-3.6:** Build Admin Payment Verification Queue (View uploaded slips, Approve or Reject with reason).
-- [ ] **T-3.7:** Implement automated entitlement logic: Once Admin approves a slip, automatically unlock `Direct Contact` buttons (Messenger/Viber/Phone) on the seller's listings and/or apply `Featured/Boosted` badge & top sorting.
+- [x] **T-3.4:** Define Monetization Plans table/config (e.g., *Direct Contact Unlock Monthly Plan*, *7-Day Product Boost*).
+- [x] **T-3.5:** Build Seller Upgrade / Boost Checkout page showing platform KBZPay / WavePay / MMQR details and a **Payment Slip Image Upload** form (with transaction last-6-digits input).
+- [x] **T-3.6:** Build Admin Payment Verification Queue (View uploaded slips, Approve or Reject with reason).
+- [x] **T-3.7:** Implement automated entitlement logic: Once Admin approves a slip, automatically unlock `Direct Contact` buttons (Messenger/Viber/Phone) on the seller's listings and/or apply `Featured/Boosted` badge & top sorting.
 
 ---
 
