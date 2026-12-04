@@ -28,7 +28,7 @@
 ## Phase 2: Seller (OS) & Product Catalog (P0 — MVP Core)
 *Goal: Allow small OS owners to onboard easily and list their products.*
 
-- [ ] **T-2.1:** Build Seller Onboarding & Shop Profile CRUD (Shop name, bio, logo, location/township, and Direct Contact links: Messenger, Viber, Phone).
+- [x] **T-2.1:** Build Seller Onboarding & Shop Profile CRUD (Shop name, bio, logo, location/township, and Direct Contact links: Messenger, Viber, Phone).
 - [ ] **T-2.2:** Set up image upload pipeline (e.g., Uploadthing / Cloudinary / R2) with automatic compression for fast loading.
 - [ ] **T-2.3:** Build Product CRUD for Sellers (Title, Description, Price in MMK, Category, Stock status, Images, and Hybrid Mode toggle).
 - [ ] **T-2.4:** Build Public Marketplace Home & Category Browse pages with basic keyword search and MMK price filtering.
