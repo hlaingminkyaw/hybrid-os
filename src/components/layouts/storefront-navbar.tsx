@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -221,14 +222,16 @@ export function StorefrontNavbar() {
           />
         </form>
 
-        {/* Right: Quick links + Auth */}
-        <div className="flex items-center gap-2">
+        {/* Right: Quick links + Theme + Auth */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <Link
             href="/#categories"
             className="hidden rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground lg:inline-block"
           >
             အမျိုးအစားများ
           </Link>
+
+          <ThemeToggle />
 
           {isPending ? (
             <div className="h-8 w-20 animate-pulse rounded-md bg-muted" />

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -149,9 +150,12 @@ export function DashboardShell({
             <Store className="size-5 text-primary" />
             <span>{title}</span>
           </Link>
-          <Badge variant="outline" className="text-[10px]">
-            {badge}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            <Badge variant="outline" className="text-[10px]">
+              {badge}
+            </Badge>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -197,9 +201,12 @@ export function DashboardShell({
             </Sheet>
             <span className="font-heading text-sm font-bold">{title}</span>
           </div>
-          <Badge variant="outline" className="text-[10px]">
-            {badge}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            <Badge variant="outline" className="text-[10px]">
+              {badge}
+            </Badge>
+          </div>
         </header>
 
         <Separator className="hidden" />

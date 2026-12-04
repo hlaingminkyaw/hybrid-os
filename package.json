@@ -14,6 +14,7 @@
     "db:push": "drizzle-kit push",
     "db:seed": "node scripts/db-seed.mts",
     "db:seed:demo": "node scripts/db-seed-demo.mts",
+    "db:seed:50": "node scripts/db-seed-catalog-50.mts",
     "db:embed": "node scripts/backfill-embeddings.mts",
     "db:studio": "drizzle-kit studio",
     "user:make-admin": "node scripts/make-admin.mts"
