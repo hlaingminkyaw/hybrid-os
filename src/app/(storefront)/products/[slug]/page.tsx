@@ -11,6 +11,7 @@ import {
 
 import { ProductActionButtons } from "@/components/storefront/product-action-buttons";
 import { ProductCard } from "@/components/storefront/product-card";
+import { ProductFaqAssistant } from "@/components/storefront/product-faq-assistant";
 import { ProductGallery } from "@/components/storefront/product-gallery";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -211,6 +212,9 @@ async function ProductDetailContent({
               </div>
             )}
           </div>
+
+          {/* AI Auto-Reply / FAQ Assistant (T-6.2) */}
+          <ProductFaqAssistant productSlug={product.slug} shopName={shop.name} />
         </div>
       </div>
 

@@ -1,7 +1,9 @@
 import "server-only";
 
-import { parseMMK } from "@/lib/format";
+import { formatMMK, parseMMK } from "@/lib/format";
+import { STOCK_STATUS_LABELS } from "@/lib/product-constants";
 import { aiUsageRepository } from "@/repositories/ai-usage.repository";
+import { productRepository } from "@/repositories/product.repository";
 import { shopRepository } from "@/repositories/shop.repository";
 import { isDirectContactActive } from "@/services/shop.service";
 
@@ -59,7 +61,10 @@ interface GeminiResponse {
   };
 }
 
-async function callGeminiJson(prompt: string): Promise<{
+async function callGemini(
+  prompt: string,
+  options: { json?: boolean; temperature?: number } = {},
+): Promise<{
   text: string;
   model: string;
   inputTokens: number;
@@ -84,15 +89,19 @@ async function callGeminiJson(prompt: string): Promise<{
       model,
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+    const generationConfig: Record<string, unknown> = {
+      temperature: options.temperature ?? 0.5,
+    };
+    if (options.json) {
+      generationConfig.responseMimeType = "application/json";
+    }
+
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.5,
-          responseMimeType: "application/json",
-        },
+        generationConfig,
       }),
     });
 
@@ -254,7 +263,7 @@ Return ONLY a valid JSON object with these exact keys:
 - "suggestedPriceMmk": number | null (integer Kyat amount if a price is mentioned like "25000" or "၂၅၀၀၀" or "2.5 သောင်း" -> 25000, otherwise null)`;
 
     try {
-      const result = await callGeminiJson(prompt);
+      const result = await callGemini(prompt, { json: true, temperature: 0.5 });
       const listing = parseListingJson(result.text);
 
       await aiUsageRepository.logUsage({
@@ -284,6 +293,99 @@ Return ONLY a valid JSON object with these exact keys:
           ? err.message
           : "AI Listing ဖန်တီးရာတွင် အမှားဖြစ်ပွားပါသည်။";
       return { ok: false, status: 502, error: message, quota };
+    }
+  },
+
+  /**
+   * AI Auto-Reply / FAQ Assistant for buyer questions on a Product Detail Page (T-6.2).
+   */
+  async answerProductFaq(params: {
+    productSlug: string;
+    question: string;
+    userId: string | null;
+  }): Promise<
+    | { ok: true; answer: string; model: string }
+    | { ok: false; error: string; status: number }
+  > {
+    const question = params.question.trim();
+    if (question.length < 2 || question.length > 250) {
+      return {
+        ok: false,
+        status: 400,
+        error: "မေးခွန်းကို စာလုံး ၂ လုံးမှ ၂၅၀ လုံးအတွင်း ရေးသားပါ။",
+      };
+    }
+
+    if (params.userId) {
+      const usedToday = await aiUsageRepository.countSince(
+        params.userId,
+        "AUTO_REPLY",
+        getStartOfMyanmarDayUtc(),
+      );
+      if (usedToday >= 25) {
+        return {
+          ok: false,
+          status: 429,
+          error: "ယနေ့အတွက် AI မေးမြန်းခွင့် ပြည့်သွားပါပြီ။ မနက်ဖြန်တွင် ထပ်မံမေးမြန်းနိုင်ပါသည်။",
+        };
+      }
+    }
+
+    const detail = await productRepository.findPublicBySlug(params.productSlug);
+    if (!detail) {
+      return {
+        ok: false,
+        status: 404,
+        error: "ပစ္စည်းအချက်အလက် မတွေ့ပါ။",
+      };
+    }
+
+    const { product, shop } = detail;
+    const directUnlocked = isDirectContactActive(shop);
+
+    const prompt = `You are a polite, helpful Myanmar Online Shop AI assistant answering a buyer's question on a product page.
+Answer ONLY in natural, polite Burmese Unicode (with English product terms where natural). Keep the answer concise (2–4 short sentences max).
+NEVER invent facts not present in the context below. If exact delivery fee, exact size chart, or payment method is not stated in the context, politely say the shop will confirm after ordering via the "Website မှ မှာယူမည်" button${directUnlocked ? " or Direct Contact buttons" : ""}.
+
+Product Context:
+- Title: ${product.title}
+- Price: ${formatMMK(product.priceMmk)}
+- Stock Status: ${STOCK_STATUS_LABELS[product.stockStatus]}
+- Description: ${product.description || "Not provided"}
+- Tags: ${product.tags.join(", ") || "None"}
+
+Shop Context:
+- Shop Name: ${shop.name}
+- Location: ${[shop.township, shop.region].filter(Boolean).join(", ") || "Myanmar"}
+- Shop Bio: ${shop.bio || "Not provided"}
+- Verified OS: ${shop.isVerified ? "Yes" : "No"}
+
+Buyer's Question: "${question}"`;
+
+    try {
+      const result = await callGemini(prompt, { json: false, temperature: 0.4 });
+
+      if (params.userId) {
+        await aiUsageRepository.logUsage({
+          userId: params.userId,
+          shopId: shop.id,
+          feature: "AUTO_REPLY",
+          model: result.model,
+          inputTokens: result.inputTokens,
+          outputTokens: result.outputTokens,
+        });
+      }
+
+      return { ok: true, answer: result.text, model: result.model };
+    } catch (err) {
+      return {
+        ok: false,
+        status: 502,
+        error:
+          err instanceof Error
+            ? err.message
+            : "AI ပြန်ကြားရာတွင် အမှားဖြစ်ပွားပါသည်။",
+      };
     }
   },
 };
