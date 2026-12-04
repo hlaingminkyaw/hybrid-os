@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,8 +20,6 @@ import { signUp } from "@/lib/auth-client";
 import { completeRegistrationAction } from "../actions";
 
 export default function RegisterPage() {
-  const router = useRouter();
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -43,6 +40,7 @@ export default function RegisterPage() {
 
       if (error) {
         toast.error(error.message || "အကောင့်ဖွင့်ရာတွင် အမှားဖြစ်ပွားပါသည်။");
+        setLoading(false);
         return;
       }
 
@@ -57,11 +55,10 @@ export default function RegisterPage() {
         toast.success("အကောင့်ဖွင့်ပြီးပါပြီ။");
       }
 
-      router.push(accountType === "SELLER" ? "/seller" : "/");
-      router.refresh();
+      window.location.assign(accountType === "SELLER" ? "/seller" : "/");
+      return;
     } catch {
       toast.error("အကောင့်ဖွင့်ရာတွင် အမှားဖြစ်ပွားပါသည်။");
-    } finally {
       setLoading(false);
     }
   }

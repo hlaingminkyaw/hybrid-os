@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -11,15 +12,14 @@ export type AuthSession = Session;
 
 /**
  * Fetch the active Better Auth session for the current request.
- * Must be called inside a dynamic request boundary (e.g. inside <Suspense>
- * when `cacheComponents` is enabled, or inside a Route Handler / Server Action).
+ * Wrapped in React `cache()` so layout + page in the same request only read once.
  */
-export async function getCurrentSession(): Promise<AuthSession | null> {
+export const getCurrentSession = cache(async (): Promise<AuthSession | null> => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   return session ?? null;
-}
+});
 
 export function hasRole(role: string | null | undefined, allowed: readonly UserRole[]): boolean {
   if (!role) return false;

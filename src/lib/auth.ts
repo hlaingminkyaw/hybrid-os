@@ -48,6 +48,13 @@ export const auth = betterAuth({
     schema,
     usePlural: true,
   }),
+  session: {
+    // Signed cookie cache avoids a DB round-trip on every SSR navigation (~1ms vs 50-300ms)
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,

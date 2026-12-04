@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,6 @@ import { Label } from "@/components/ui/label";
 import { signIn } from "@/lib/auth-client";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/";
 
@@ -40,17 +39,18 @@ function LoginForm() {
 
       if (error) {
         toast.error(error.message || "အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။");
+        setLoading(false);
         return;
       }
 
       toast.success("အကောင့်ဝင်ပြီးပါပြီ။");
-      // Only allow same-origin relative redirects
+      // Only allow same-origin relative redirects; full navigation ensures
+      // freshly-set HttpOnly session cookies apply immediately without double-render.
       const safeNext = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
-      router.push(safeNext);
-      router.refresh();
+      window.location.assign(safeNext);
+      return;
     } catch {
       toast.error("အကောင့်ဝင်ရာတွင် အမှားဖြစ်ပွားပါသည်။");
-    } finally {
       setLoading(false);
     }
   }
