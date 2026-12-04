@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireRole } from "@/services/auth.service";
+import { orderService } from "@/services/order.service";
 import { productService } from "@/services/product.service";
 import { isDirectContactActive, shopService } from "@/services/shop.service";
 
@@ -28,7 +29,12 @@ async function SellerOverviewContent() {
   const session = await requireRole(["SELLER", "ADMIN"], "/seller");
   const shop = await shopService.getSellerShop(session.user.id);
   const directContactUnlocked = shop ? isDirectContactActive(shop) : false;
-  const productCount = shop ? await productService.countSellerProducts(shop.id) : 0;
+  const [productCount, pendingOrderCount] = shop
+    ? await Promise.all([
+        productService.countSellerProducts(shop.id),
+        orderService.countSellerPendingOrders(shop.id),
+      ])
+    : [0, 0];
 
   return (
     <div className="space-y-6">
@@ -123,12 +129,16 @@ async function SellerOverviewContent() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-1.5">
-              <ShoppingBag className="size-4" /> အော်ဒါအသစ်များ
+              <ShoppingBag className="size-4" /> အော်ဒါအသစ်များ (Pending)
             </CardDescription>
-            <CardTitle className="text-2xl">0</CardTitle>
+            <CardTitle className="text-2xl">{pendingOrderCount}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            T-3.2 တွင် စီမံနိုင်မည်
+          <CardContent>
+            <Link href="/seller/orders">
+              <Button variant="outline" size="sm" className="w-full">
+                အော်ဒါများ ကြည့်မည်
+              </Button>
+            </Link>
           </CardContent>
         </Card>
 

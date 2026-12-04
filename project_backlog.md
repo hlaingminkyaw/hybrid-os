@@ -41,8 +41,8 @@
 
 ### Flow A: In-Platform Order / Inquiry
 - [x] **T-3.1:** Build Buyer "Order / Inquiry" modal & submission flow on Product Detail Page (Customer name, phone, delivery township, quantity, note).
-- [ ] **T-3.2:** Build Seller Order Management Dashboard (View incoming orders, update status: `PENDING` -> `CONFIRMED` -> `DELIVERED` / `CANCELLED`).
-- [ ] **T-3.3:** Build Buyer Order History page to track order statuses.
+- [x] **T-3.2:** Build Seller Order Management Dashboard (View incoming orders, update status: `PENDING` -> `CONFIRMED` -> `DELIVERED` / `CANCELLED`).
+- [x] **T-3.3:** Build Buyer Order History page to track order statuses.
 
 ### Flow B: Paid Direct Connect & Boost (Manual Slip Verification)
 - [ ] **T-3.4:** Define Monetization Plans table/config (e.g., *Direct Contact Unlock Monthly Plan*, *7-Day Product Boost*).
