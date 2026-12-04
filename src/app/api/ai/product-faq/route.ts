@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       answer: result.answer,
       model: result.model,
+      source: result.source,
     });
   } catch {
     return NextResponse.json(

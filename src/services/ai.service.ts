@@ -185,6 +185,58 @@ function parseListingJson(rawText: string): GeneratedProductListing {
   return { title, description, tags, suggestedPriceMmk };
 }
 
+function tryInstantFaqAnswer(params: {
+  question: string;
+  productTitle: string;
+  priceMmk: number;
+  stockStatus: keyof typeof STOCK_STATUS_LABELS;
+  shopName: string;
+  shopLocation: string;
+  directUnlocked: boolean;
+}): string | null {
+  const q = params.question.toLowerCase();
+  const orderHint = params.directUnlocked
+    ? `"Website မှ မှာယူမည်" ခလုတ် သို့မဟုတ် Direct Contact (Messenger / Viber / ဖုန်း)`
+    : `"Website မှ မှာယူမည်" ခလုတ်`;
+
+  // 1. Payment questions (0 tokens)
+  if (
+    /ငွေပေးချေ|ငွေရှင်း|payment|kpay|kbz|wave|mmqr|cod|cash on delivery|ဘယ်လိုရှင်း/.test(
+      q,
+    )
+  ) {
+    return `မင်္ဂလာပါ။ "${params.productTitle}" (${formatMMK(params.priceMmk)}) ကို ${orderHint} မှတဆင့် မှာယူနိုင်ပြီး KBZPay / WavePay / MMQR သို့မဟုတ် မြို့နယ်အလိုက် အိမ်အရောက်ငွေချေ (COD) ကို ${params.shopName} ဆိုင်မှ အတည်ပြုပေးပါမည်။`;
+  }
+
+  // 2. Delivery / shipping / shop location questions (0 tokens)
+  if (
+    /ပို့ဆောင်|ပို့ခ|delivery|deli|shipping|ဆိုင်ဘယ်နား|ဘယ်မြို့|တည်နေရာ/.test(
+      q,
+    )
+  ) {
+    return `မင်္ဂလာပါ။ ${params.shopName} ဆိုင်သည် ${params.shopLocation} တွင် တည်ရှိပါသည်။ ပို့ဆောင်ခနှင့် ပို့ဆောင်မည့်ရက်ကို ${orderHint} မှတဆင့် မြို့နယ်ထည့်သွင်း မှာယူပြီးသည်နှင့် ဆိုင်မှ တိုက်ရိုက်အတည်ပြုပေးပါမည်။`;
+  }
+
+  // 3. Stock / availability questions (0 tokens)
+  if (/လက်ရှိရှိ|ရှိသေးလား|stock|ကုန်ပြီလား|in stock|preorder|ကြိုမှာ/.test(q)) {
+    const statusText = STOCK_STATUS_LABELS[params.stockStatus];
+    if (params.stockStatus === "OUT_OF_STOCK") {
+      return `မင်္ဂလာပါ။ "${params.productTitle}" သည် လက်ရှိတွင် ${statusText} ဖြစ်နေပါသည်။ နောက်ထပ် ပစ္စည်းဝင်မည့်အချိန်ကို ဆိုင်ထံ မေးမြန်းနိုင်ပါသည်။`;
+    }
+    return `မင်္ဂလာပါ။ "${params.productTitle}" (${formatMMK(params.priceMmk)}) သည် လက်ရှိတွင် ${statusText} ဖြစ်ပါသည်။ ${orderHint} မှ ချက်ချင်း မှာယူနိုင်ပါသည်။`;
+  }
+
+  // 4. Pure price questions (0 tokens)
+  if (
+    /ဈေးနှုန်း|ဘယ်လောက်|price|mmk|ကျပ်/.test(q) &&
+    !/size|အရွယ်|အရောင်|color|အသား|material/.test(q)
+  ) {
+    return `မင်္ဂလာပါ။ "${params.productTitle}" ၏ ဈေးနှုန်းမှာ ${formatMMK(params.priceMmk)} ဖြစ်ပါသည်။ ${orderHint} မှတဆင့် မှာယူနိုင်ပါသည်။`;
+  }
+
+  return null;
+}
+
 export const aiService = {
   async getListingHelperQuota(
     userId: string,
@@ -305,13 +357,15 @@ Return ONLY a valid JSON object with these exact keys:
 
   /**
    * AI Auto-Reply / FAQ Assistant for buyer questions on a Product Detail Page (T-6.2).
+   * Uses zero-token instant answers for common FAQs (stock, price, payment, delivery)
+   * and only calls Gemini for custom product-specific questions.
    */
   async answerProductFaq(params: {
     productSlug: string;
     question: string;
     userId: string | null;
   }): Promise<
-    | { ok: true; answer: string; model: string }
+    | { ok: true; answer: string; model: string; source: "instant" | "ai" }
     | { ok: false; error: string; status: number }
   > {
     const question = params.question.trim();
@@ -320,6 +374,40 @@ Return ONLY a valid JSON object with these exact keys:
         ok: false,
         status: 400,
         error: "မေးခွန်းကို စာလုံး ၂ လုံးမှ ၂၅၀ လုံးအတွင်း ရေးသားပါ။",
+      };
+    }
+
+    const detail = await productRepository.findPublicBySlug(params.productSlug);
+    if (!detail) {
+      return {
+        ok: false,
+        status: 404,
+        error: "ပစ္စည်းအချက်အလက် မတွေ့ပါ။",
+      };
+    }
+
+    const { product, shop } = detail;
+    const directUnlocked = isDirectContactActive(shop);
+    const shopLocation =
+      [shop.township, shop.region].filter(Boolean).join(", ") || "Myanmar";
+
+    // Zero-token fast path for the most common Myanmar buyer FAQs
+    const instantAnswer = tryInstantFaqAnswer({
+      question,
+      productTitle: product.title,
+      priceMmk: product.priceMmk,
+      stockStatus: product.stockStatus,
+      shopName: shop.name,
+      shopLocation,
+      directUnlocked,
+    });
+
+    if (instantAnswer) {
+      return {
+        ok: true,
+        answer: instantAnswer,
+        model: "instant-faq",
+        source: "instant",
       };
     }
 
@@ -338,47 +426,18 @@ Return ONLY a valid JSON object with these exact keys:
       }
     }
 
-    const detail = await productRepository.findPublicBySlug(params.productSlug);
-    if (!detail) {
-      return {
-        ok: false,
-        status: 404,
-        error: "ပစ္စည်းအချက်အလက် မတွေ့ပါ။",
-      };
-    }
-
-    const { product, shop } = detail;
-    const directUnlocked = isDirectContactActive(shop);
-
-    const prompt = `You are a friendly, helpful Myanmar Online Shop AI assistant answering a buyer's question on a product page.
-Rules:
-- Reply ONLY in clear, natural, polite Burmese Unicode (with English product terms where natural).
-- Write 2 to 3 complete, helpful sentences — never stop mid-sentence.
-- Use the real Product and Shop context below (price in MMK, stock status, description, shop location).
-- For payment questions: explain that buyers can submit an order via "Website မှ မှာယူမည်" and confirm payment (KBZPay, WavePay, MMQR, or Cash on Delivery depending on township) directly with ${shop.name}.
-- For delivery questions: mention the shop is located in ${[shop.township, shop.region].filter(Boolean).join(", ") || "Myanmar"} and exact delivery fee/timing will be confirmed by ${shop.name} once ordered.
-- For size/details not explicitly stated in the description: politely note the available details and suggest leaving a note in "Website မှ မှာယူမည်"${directUnlocked ? " or contacting the shop directly via Messenger/Viber/Phone" : ""}.
-
-Product Context:
-- Title: ${product.title}
-- Price: ${formatMMK(product.priceMmk)}
-- Stock Status: ${STOCK_STATUS_LABELS[product.stockStatus]}
-- Description: ${product.description || "Not provided"}
-- Tags: ${product.tags.join(", ") || "None"}
-
-Shop Context:
-- Shop Name: ${shop.name}
-- Location: ${[shop.township, shop.region].filter(Boolean).join(", ") || "Myanmar"}
-- Shop Bio: ${shop.bio || "Not provided"}
-- Verified OS: ${shop.isVerified ? "Yes" : "No"}
-
-Buyer's Question: "${question}"`;
+    const prompt = `Myanmar OS assistant. Reply in 2 polite, complete Burmese sentences (no markdown).
+Product: ${product.title} | ${formatMMK(product.priceMmk)} | ${STOCK_STATUS_LABELS[product.stockStatus]}
+Details: ${(product.description || "None").slice(0, 400)}
+Shop: ${shop.name} (${shopLocation})
+If info isn't in Details, politely tell buyer to confirm via "Website မှ မှာယူမည်"${directUnlocked ? " or Direct Contact" : ""}.
+Q: "${question}"`;
 
     try {
       const result = await callGemini(prompt, {
         json: false,
-        temperature: 0.4,
-        maxOutputTokens: 1024,
+        temperature: 0.3,
+        maxOutputTokens: 350,
       });
 
       if (params.userId) {
@@ -392,7 +451,12 @@ Buyer's Question: "${question}"`;
         });
       }
 
-      return { ok: true, answer: result.text, model: result.model };
+      return {
+        ok: true,
+        answer: result.text,
+        model: result.model,
+        source: "ai",
+      };
     } catch (err) {
       return {
         ok: false,
