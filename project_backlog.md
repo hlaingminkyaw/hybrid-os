@@ -55,9 +55,9 @@
 ## Phase 4: AI Integration (P1 — Core Value)
 *Goal: Deliver practical AI value that saves time for Myanmar OS owners.*
 
-- [ ] **T-4.1:** Set up AI API route (Claude / Gemini / OpenAI SDK) with server-side environment variables and error handling.
-- [ ] **T-4.2:** Build **AI Listing Helper** inside the "Add/Edit Product" form: Seller inputs basic keywords (e.g., "ကုတ်အင်္ကျီ အမဲ ၂၅၀၀၀ free size") and AI generates a clean Burmese/English title, engaging description, and search tags.
-- [ ] **T-4.3:** Implement AI Usage Quota / Rate Limiting per seller (`ai_usage_logs`) to control API costs (e.g., 5 free generations/day for free sellers, higher limit for paid sellers).
+- [x] **T-4.1:** Set up AI API route (Claude / Gemini / OpenAI SDK) with server-side environment variables and error handling.
+- [x] **T-4.2:** Build **AI Listing Helper** inside the "Add/Edit Product" form: Seller inputs basic keywords (e.g., "ကုတ်အင်္ကျီ အမဲ ၂၅၀၀၀ free size") and AI generates a clean Burmese/English title, engaging description, and search tags.
+- [x] **T-4.3:** Implement AI Usage Quota / Rate Limiting per seller (`ai_usage_logs`) to control API costs (e.g., 5 free generations/day for free sellers, higher limit for paid sellers).
 
 ---
 

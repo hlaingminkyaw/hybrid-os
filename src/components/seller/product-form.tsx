@@ -10,6 +10,10 @@ import {
   createProductAction,
   updateProductAction,
 } from "@/app/seller/products/actions";
+import {
+  AiListingHelper,
+  type AiGeneratedFields,
+} from "@/components/seller/ai-listing-helper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -96,6 +100,15 @@ export function ProductForm({
 
   const parsedPrice = parseMMK(priceInput);
 
+  function handleApplyAiListing(generated: AiGeneratedFields) {
+    setTitle(generated.title);
+    setDescription(generated.description);
+    setTagsInput(generated.tags.join(", "));
+    if (generated.suggestedPriceMmk !== null) {
+      setPriceInput(String(generated.suggestedPriceMmk));
+    }
+  }
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFieldErrors({});
@@ -150,6 +163,9 @@ export function ProductForm({
         </div>
       </div>
 
+      {/* AI Listing Helper (T-4.2) */}
+      <AiListingHelper onApply={handleApplyAiListing} />
+
       {/* Basic Details */}
       <Card>
         <CardHeader>
@@ -159,7 +175,6 @@ export function ProductForm({
           </CardTitle>
           <CardDescription>
             မြန်မာလို သို့မဟုတ် အင်္ဂလိပ်လို ရှင်းလင်းစွာ ဖြည့်သွင်းပါ။
-            (AI Listing Helper ကို Phase 4 တွင် ဤနေရာ၌ ထည့်သွင်းပေးပါမည်)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
